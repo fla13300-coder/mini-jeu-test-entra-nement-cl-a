@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Défi CléA Numérique - 6 Mini-Jeux & Progression</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            max-width: 850px;
+            width: 100%;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .status-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+        }
+
+        .score-bar, .lives-bar {
+            background: var(--card);
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            font-weight: bold;
+            font-size: 1.05em;
+        }
+
+        .reset-progress-btn {
+            background: #fee2e2;
+            color: var(--danger);
+            border: 2px solid #fca5a5;
+            padding: 10px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95em;
+            transition: 0.2s;
+        }
+
+        .reset-progress-btn:hover {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .download-btn {
+            background: #dbeafe;
+            color: var(--primary);
+            border: 2px solid #93c5fd;
+            padding: 10px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95em;
+            transition: 0.2s;
+        }
+
+        .download-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+            max-width: 900px;
+        }
+
+        nav button {
+            background: var(--card);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        nav button.active, nav button:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .game-container, .chart-container {
+            background: var(--card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            max-width: 800px;
+            width: 100%;
+            box-sizing: border-box;
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            display: none;
+        }
+
+        .game-container.active {
+            display: block;
+        }
+
+        h2, h3 {
+            margin-top: 0;
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 10px;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .feedback.success { background: #dcfce7; color: var(--success); display: block; }
+        .feedback.error { background: #fee2e2; color: var(--danger); display: block; }
+
+        #game-over-screen {
+            background: var(--card);
+            padding: 40px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            display: none;
+            border: 3px solid var(--danger);
+            margin-bottom: 20px;
+        }
+
+        #game-over-screen h2 {
+            color: var(--danger);
+            border: none;
+            font-size: 2em;
+        }
+
+        .restart-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        .restart-btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .file-card {
+            background: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .folders {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .folder-btn {
+            padding: 15px;
+            background: #fef08a;
+            border: 2px solid #eab308;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1em;
+            transition: 0.2s;
+        }
+
+        .folder-btn:hover { background: #fde047; transform: translateY(-2px); }
+
+        .shortcut-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .shortcut-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .match-btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #cbd5e1;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: 0.15s;
+        }
+
+        .match-btn.selected { border-color: var(--primary); background: #eff6ff; font-weight: bold; }
+        .match-btn.matched { border-color: var(--success); background: #dcfce7; color: var(--success); cursor: default; font-weight: bold; }
+
+        .email-box {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 15px;
+            background: #f8fafc;
+            margin: 15px 0;
+        }
+
+        .email-header { font-size: 0.9em; color: #64748b; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; margin-bottom: 10px; }
+        .action-btns { display: flex; gap: 15px; flex-wrap: wrap; }
+        .btn-safe { background: var(--success); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; min-width: 180px; }
+        .btn-safe:hover { opacity: 0.9; }
+        .btn-danger { background: var(--danger); color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; min-width: 180px; }
+        .btn-danger:hover { opacity: 0.9; }
+
+        .pwd-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 1.1em;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            margin: 10px 0;
+        }
+
+        .criteria-list { list-style: none; padding: 0; }
+        .criteria-list li { margin: 8px 0; color: var(--danger); }
+        .criteria-list li.valid { color: var(--success); font-weight: bold; }
+
+        .item-display {
+            font-size: 1.4em;
+            text-align: center;
+            padding: 20px;
+            background: #eff6ff;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .hangman-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+            padding: 12px 18px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .timer-badge {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--primary);
+            background: #eff6ff;
+            padding: 6px 14px;
+            border-radius: 20px;
+            border: 2px solid var(--primary);
+        }
+
+        .timer-badge.urgent {
+            color: var(--danger);
+            background: #fee2e2;
+            border-color: var(--danger);
+        }
+
+        .hangman-hint {
+            background: #fef9c3;
+            border-left: 4px solid #eab308;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+
+        .word-display {
+            font-size: 2em;
+            font-weight: bold;
+            letter-spacing: 8px;
+            text-align: center;
+            margin: 25px 0;
+            font-family: monospace;
+            color: var(--text);
+            word-break: break-all;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .key-btn {
+            width: 42px;
+            height: 42px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: 2px solid #cbd5e1;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .key-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .key-btn.correct {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .key-btn.wrong {
+            background: #cbd5e1;
+            color: #64748b;
+            border-color: #cbd5e1;
+        }
+
+        .key-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        canvas {
+            width: 100%;
+            height: 220px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            display: block;
+        }
+
+        /* Boîte modale personnalisée (remplace alert/confirm) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            max-width: 420px;
+            width: 100%;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🖥️ Entraînement CléA Numérique</h1>
+    <p>Votre progression est sauvegardée automatiquement sur cet appareil</p>
+    <div class="status-container">
+        <div class="score-bar">🏆 Score : <span id="total-score">0</span> pts</div>
+        <div class="lives-bar">❤️ Vies : <span id="lives-display">❤️❤️❤️</span></div>
+        <button class="reset-progress-btn" onclick="openResetModal()">🔄 Réinitialiser</button>
+        <button class="download-btn" onclick="downloadHTML()">💾 Télécharger (.html)</button>
+    </div>
+</header>
+
+<!-- Navigation entre les 6 mini-jeux -->
+<nav id="game-nav">
+    <button class="active" onclick="switchGame('game1', this)">1. 📁 Classement</button>
+    <button onclick="switchGame('game2', this)">2. ⌨️ Raccourcis</button>
+    <button onclick="switchGame('game3', this)">3. 🛡️ Phishing</button>
+    <button onclick="switchGame('game4', this)">4. 🔐 Mot de passe</button>
+    <button onclick="switchGame('game5', this)">5. 💻 Matériel / Logiciel</button>
+    <button onclick="switchGame('game6', this)">6. 🔤 Vocabulaire (Pendu)</button>
+</nav>
+
+<!-- Écran Game Over -->
+<div id="game-over-screen">
+    <h2>💔 Plus de vies !</h2>
+    <p>Vous avez fait 3 erreurs. Ne vous découragez pas, l'entraînement fait la maîtrise !</p>
+    <p><strong>Score atteint : <span id="final-score">0</span> pts</strong></p>
+    <button class="restart-btn" onclick="restartCurrentRun()">Rejouer une session</button>
+</div>
+
+<!-- JEU 1 : Classement de fichiers -->
+<div id="game1" class="game-container active">
+    <h2>1. 📁 Tri et organisation des fichiers</h2>
+    <p>Regardez l'extension du fichier ci-dessous et rangez-le dans le bon dossier :</p>
+    <div class="file-card" id="file-to-sort">📄 Chargement...</div>
+    <div class="folders">
+        <button class="folder-btn" onclick="checkFolder('Documents')">📁 Documents (.pdf, .docx, .xlsx)</button>
+        <button class="folder-btn" onclick="checkFolder('Images')">🖼️ Images (.jpg, .png, .svg)</button>
+        <button class="folder-btn" onclick="checkFolder('AudioVideo')">🎬 Audio / Vidéo (.mp3, .mp4)</button>
+        <button class="folder-btn" onclick="checkFolder('Archives')">📦 Archives (.zip, .rar)</button>
+    </div>
+    <div id="fb-game1" class="feedback"></div>
+</div>
+
+<!-- JEU 2 : Raccourcis clavier -->
+<div id="game2" class="game-container">
+    <h2>2. ⌨️ Association des raccourcis clavier</h2>
+    <p>Cliquez sur un raccourci à gauche, puis sur l'action correspondante à droite :</p>
+    <div class="shortcut-grid">
+        <div id="shortcuts-col"></div>
+        <div id="actions-col"></div>
+    </div>
+    <div style="margin-top: 15px; text-align: right;">
+        <button class="restart-btn" style="padding: 8px 16px; font-size: 0.9em; margin-top: 0;" onclick="initGame2()">Nouvelle série</button>
+    </div>
+    <div id="fb-game2" class="feedback"></div>
+</div>
+
+<!-- JEU 3 : Détection de Phishing -->
+<div id="game3" class="game-container">
+    <h2>3. 🛡️ Cybersécurité : E-mail légitime ou Hameçonnage (Phishing) ?</h2>
+    <p>Analysez attentivement l'expéditeur, l'objet et le contenu du message :</p>
+    <div class="email-box">
+        <div class="email-header">
+            <div><strong>De :</strong> <span id="email-sender"></span></div>
+            <div><strong>Objet :</strong> <span id="email-subject"></span></div>
+        </div>
+        <div id="email-body" style="line-height: 1.5;"></div>
+    </div>
+    <div class="action-btns">
+        <button class="btn-safe" onclick="checkPhishing(false)">✅ E-mail Légitime (Sûr)</button>
+        <button class="btn-danger" onclick="checkPhishing(true)">🚨 Tentative de Phishing (Piège)</button>
+    </div>
+    <div id="fb-game3" class="feedback"></div>
+</div>
+
+<!-- JEU 4 : Création de mot de passe robuste -->
+<div id="game4" class="game-container">
+    <h2>4. 🔐 Créer un mot de passe robuste</h2>
+    <p>Saisissez un mot de passe respectant les 5 critères de sécurité recommandés par la CNIL :</p>
+    <input type="text" id="pwd-input" class="pwd-input" placeholder="Tapez votre mot de passe test ici..." oninput="validatePassword()">
+    <ul class="criteria-list">
+        <li id="crit-len">❌ Au moins 12 caractères</li>
+        <li id="crit-upper">❌ Au moins une lettre majuscule (A-Z)</li>
+        <li id="crit-lower">❌ Au moins une lettre minuscule (a-z)</li>
+        <li id="crit-num">❌ Au moins un chiffre (0-9)</li>
+        <li id="crit-spec">❌ Au moins un caractère spécial (!@#$%^&*...)</li>
+    </ul>
+    <button class="restart-btn" id="btn-validate-pwd" style="margin-top: 10px; opacity: 0.5;" disabled onclick="claimPasswordPoints()">Valider ce mot de passe (+20 pts)</button>
+    <div id="fb-game4" class="feedback"></div>
+</div>
+
+<!-- JEU 5 : Matériel vs Logiciel vs Réseau -->
+<div id="game5" class="game-container">
+    <h2>5. 💻 Environnement informatique : Matériel, Logiciel ou Réseau ?</h2>
+    <p>Identifiez à quelle catégorie appartient l'élément affiché :</p>
+    <div class="item-display" id="hw-sw-item">Chargement...</div>
+    <div class="folders">
+        <button class="folder-btn" style="background:#e0f2fe; border-color:#0284c7;" onclick="checkHwSw('Matériel')">🖥️ Matériel (Hardware)</button>
+        <button class="folder-btn" style="background:#f3e8ff; border-color:#9333ea;" onclick="checkHwSw('Logiciel')">💿 Logiciel (Software)</button>
+        <button class="folder-btn" style="background:#dcfce7; border-color:#16a34a;" onclick="checkHwSw('Réseau')">🌐 Réseau / Internet</button>
+    </div>
+    <div id="fb-game5" class="feedback"></div>
+</div>
+
+<!-- JEU 6 : Pendu du vocabulaire numérique -->
+<div id="game6" class="game-container">
+    <h2>6. 🔤 Vocabulaire du Numérique (Jeu du Pendu)</h2>
+    <div class="hangman-top">
+        <div>Essais restants sur ce mot : <strong id="hangman-tries">6</strong></div>
+        <div class="timer-badge" id="hangman-timer">⏱️ 60s</div>
+    </div>
+    <div class="hangman-hint">💡 <strong>Indice :</strong> <span id="hangman-hint-text"></span></div>
+    <div class="word-display" id="word-display">_ _ _ _ _</div>
+    <div class="keyboard" id="hangman-keyboard"></div>
+    <div id="fb-game6" class="feedback"></div>
+</div>
+
+<!-- Graphique de progression -->
+<div class="chart-container">
+    <h3>📈 Évolution de votre score</h3>
+    <canvas id="progress-chart"></canvas>
+</div>
+
+<!-- Modale de confirmation réinitialisation -->
+<div class="modal-overlay" id="reset-modal">
+    <div class="modal-card">
+        <h3>🔄 Réinitialiser la progression ?</h3>
+        <p>Voulez-vous vraiment remettre votre score et votre historique à zéro ?</p>
+        <div class="modal-actions">
+            <button class="match-btn" style="margin:0;" onclick="closeResetModal()">Annuler</button>
+            <button class="btn-danger" onclick="confirmResetProgress()">Oui, réinitialiser</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- ÉTAT GLOBAL & SAUVEGARDE ---
+    let state = {
+        score: 0,
+        lives: 3,
+        history: [0],
+        pwdClaimed: false
+    };
+
+    function loadState() {
+        try {
+            const saved = localStorage.getItem('clea_num_state');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state.score = parsed.score || 0;
+                state.lives = typeof parsed.lives === 'number' ? parsed.lives : 3;
+                state.history = Array.isArray(parsed.history) && parsed.history.length ? parsed.history : [0];
+            }
+        } catch (e) {
+            console.warn("Stockage local indisponible", e);
+        }
+        updateUI();
+    }
+
+    function saveState() {
+        try {
+            localStorage.setItem('clea_num_state', JSON.stringify(state));
+        } catch (e) {}
+    }
+
+    function updateUI() {
+        document.getElementById('total-score').textContent = state.score;
+        const hearts = state.lives > 0 ? '❤️'.repeat(state.lives) : '💔';
+        document.getElementById('lives-display').textContent = hearts;
+        drawChart();
+
+        if (state.lives <= 0) {
+            document.querySelectorAll('.game-container').forEach(el => el.style.display = 'none');
+            document.getElementById('game-nav').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'block';
+            document.getElementById('final-score').textContent = state.score;
+            clearInterval(hangmanInterval);
+        }
+    }
+
+    function addPoints(pts) {
+        state.score += pts;
+        state.history.push(state.score);
+        if (state.history.length > 25) state.history.shift();
+        saveState();
+        updateUI();
+    }
+
+    function loseLife() {
+        state.lives = Math.max(0, state.lives - 1);
+        saveState();
+        updateUI();
+    }
+
+    function restartCurrentRun() {
+        state.lives = 3;
+        saveState();
+        document.getElementById('game-over-screen').style.display = 'none';
+        document.getElementById('game-nav').style.display = 'flex';
+        const activeBtn = document.querySelector('#game-nav button.active') || document.querySelector('#game-nav button');
+        const targetId = activeBtn.getAttribute('onclick').match(/'(game\d)'/)[1];
+        switchGame(targetId, activeBtn);
+        updateUI();
+    }
+
+    function openResetModal() {
+        document.getElementById('reset-modal').classList.add('open');
+    }
+
+    function closeResetModal() {
+        document.getElementById('reset-modal').classList.remove('open');
+    }
+
+    function confirmResetProgress() {
+        state = { score: 0, lives: 3, history: [0], pwdClaimed: false };
+        saveState();
+        closeResetModal();
+        document.getElementById('game-over-screen').style.display = 'none';
+        document.getElementById('game-nav').style.display = 'flex';
+        document.getElementById('pwd-input').value = '';
+        validatePassword();
+        const firstBtn = document.querySelector('#game-nav button');
+        switchGame('game1', firstBtn);
+        updateUI();
+    }
+
+    function switchGame(gameId, btn) {
+        if (state.lives <= 0) return;
+        document.querySelectorAll('.game-container').forEach(el => {
+            el.classList.remove('active');
+            el.style.display = '';
+        });
+        document.querySelectorAll('#game-nav button').forEach(b => b.classList.remove('active'));
+        document.getElementById(gameId).classList.add('active');
+        if (btn) btn.classList.add('active');
+
+        if (gameId === 'game6') {
+            startHangmanTimer();
+        } else {
+            clearInterval(hangmanInterval);
+        }
+        drawChart();
+    }
+
+    function showFeedback(id, isSuccess, msg) {
+        const fb = document.getElementById(id);
+        fb.className = 'feedback ' + (isSuccess ? 'success' : 'error');
+        fb.textContent = msg;
+    }
+
+    // --- JEU 1 : CLASSEMENT ---
+    const filesList = [
+        { name: "CV_Jean_Dupont_2026.pdf", folder: "Documents" },
+        { name: "Photo_Identite_Scan.jpg", folder: "Images" },
+        { name: "Budget_Mensuel.xlsx", folder: "Documents" },
+        { name: "Sauvegarde_Photos_Vacances.zip", folder: "Archives" },
+        { name: "Tutoriel_Formation_CleA.mp4", folder: "AudioVideo" },
+        { name: "Logo_Entreprise_Transparent.png", folder: "Images" },
+        { name: "Lettre_Motivation.docx", folder: "Documents" },
+        { name: "Enregistrement_Reunion.mp3", folder: "AudioVideo" },
+        { name: "Dossier_Candidature_Complet.rar", folder: "Archives" }
+    ];
+    let currentFile = null;
+
+    function nextFile() {
+        currentFile = filesList[Math.floor(Math.random() * filesList.length)];
+        document.getElementById('file-to-sort').textContent = "📄 " + currentFile.name;
+    }
+
+    function checkFolder(chosen) {
+        if (!currentFile || state.lives <= 0) return;
+        if (chosen === currentFile.folder) {
+            addPoints(10);
+            showFeedback('fb-game1', true, `✅ Bravo ! "${currentFile.name}" va bien dans ${chosen} (+10 pts).`);
+            nextFile();
+        } else {
+            loseLife();
+            showFeedback('fb-game1', false, `❌ Erreur ! "${currentFile.name}" appartient au dossier ${currentFile.folder}. (-1 vie)`);
+        }
+    }
+
+    // --- JEU 2 : RACCOURCIS CLAVIER ---
+    const allShortcuts = [
+        { key: "Ctrl + C", action: "Copier la sélection" },
+        { key: "Ctrl + V", action: "Coller le contenu" },
+        { key: "Ctrl + X", action: "Couper la sélection" },
+        { key: "Ctrl + Z", action: "Annuler la dernière action" },
+        { key: "Ctrl + S", action: "Enregistrer le document" },
+        { key: "Ctrl + A", action: "Tout sélectionner" },
+        { key: "Ctrl + P", action: "Imprimer la page" },
+        { key: "Ctrl + F", action: "Rechercher un mot" }
+    ];
+    let selectedShortcut = null;
+    let matchedCount = 0;
+
+    function initGame2() {
+        selectedShortcut = null;
+        matchedCount = 0;
+        document.getElementById('fb-game2').className = 'feedback';
+        const sample = [...allShortcuts].sort(() => Math.random() - 0.5).slice(0, 4);
+        const shuffledActions = [...sample].sort(() => Math.random() - 0.5);
+
+        const scCol = document.getElementById('shortcuts-col');
+        const acCol = document.getElementById('actions-col');
+        scCol.innerHTML = '';
+        acCol.innerHTML = '';
+
+        sample.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'match-btn';
+            btn.textContent = "⌨️ " + item.key;
+            btn.dataset.key = item.key;
+            btn.onclick = () => selectShortcutBtn(btn);
+            scCol.appendChild(btn);
+        });
+
+        shuffledActions.forEach(item => {
+            const btn = document.createElement('button');
+            btn.className = 'match-btn';
+            btn.textContent = item.action;
+            btn.dataset.key = item.key;
+            btn.onclick = () => selectActionBtn(btn);
+            acCol.appendChild(btn);
+        });
+    }
+
+    function selectShortcutBtn(btn) {
+        if (btn.classList.contains('matched')) return;
+        document.querySelectorAll('#shortcuts-col .match-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        selectedShortcut = btn;
+    }
+
+    function selectActionBtn(btn) {
+        if (btn.classList.contains('matched') || !selectedShortcut) return;
+        if (selectedShortcut.dataset.key === btn.dataset.key) {
+            selectedShortcut.classList.remove('selected');
+            selectedShortcut.classList.add('matched');
+            btn.classList.add('matched');
+            selectedShortcut = null;
+            matchedCount++;
+            addPoints(10);
+            showFeedback('fb-game2', true, "✅ Bonne association ! (+10 pts)");
+            if (matchedCount === 4) {
+                showFeedback('fb-game2', true, "🎉 Série complète ! Cliquez sur 'Nouvelle série' pour continuer.");
+            }
+        } else {
+            selectedShortcut.classList.remove('selected');
+            selectedShortcut = null;
+            loseLife();
+            showFeedback('fb-game2', false, "❌ Mauvaise association ! (-1 vie)");
+        }
+    }
+
+    // --- JEU 3 : PHISHING ---
+    const emailsList = [
+        {
+            sender: "support-securite@impots-gouv-remboursement.xyz",
+            subject: "URGENT : Votre remboursement fiscal de 348,50 € est en attente",
+            body: "Cher contribuable, suite à une erreur de calcul, vous avez droit à un remboursement. Cliquez ici sous 24h et entrez votre numéro de carte bancaire pour recevoir les fonds.",
+            isPhishing: true,
+            reason: "L'adresse se termine par '.xyz' (au lieu de '.gouv.fr') et l'administration ne demande jamais de carte bancaire par mail."
+        },
+        {
+            sender: "ne-pas-repondre@service-public.fr",
+            subject: "Confirmation de prise de rendez-vous en mairie",
+            body: "Bonjour, votre rendez-vous pour le renouvellement de votre carte d'identité est confirmé pour le jeudi 18 à 10h30. Aucune action n'est requise de votre part.",
+            isPhishing: false,
+            reason: "L'adresse officielle '.fr' est cohérente et le message ne demande aucune donnée sensible."
+        },
+        {
+            sender: "service-colis@chronopost-livraison-alert.com",
+            subject: "Échec de livraison : frais de douane de 2,99 € à régler",
+            body: "Votre colis n'a pas pu être livré. Réglez immédiatement 2,99 € via ce lien raccourci (bit.ly/colis-pay) sinon votre colis sera détruit.",
+            isPhishing: true,
+            reason: "Domaine suspect, sentiment d'urgence et lien raccourci masquant la vraie destination."
+        },
+        {
+            sender: "rh@entreprise-formation.fr",
+            subject: "Convocation à votre session d'évaluation CléA",
+            body: "Bonjour, veuillez trouver ci-joint votre convocation officielle ainsi que le plan d'accès au centre de formation. Cordialement, le service RH.",
+            isPhishing: false,
+            reason: "Expéditeur professionnel identifié, contexte attendu et aucune demande suspecte."
+        }
+    ];
+    let currentEmailIdx = 0;
+
+    function loadEmail() {
+        const mail = emailsList[currentEmailIdx % emailsList.length];
+        document.getElementById('email-sender').textContent = mail.sender;
+        document.getElementById('email-subject').textContent = mail.subject;
+        document.getElementById('email-body').textContent = mail.body;
+    }
+
+    function checkPhishing(userSaysPhishing) {
+        if (state.lives <= 0) return;
+        const mail = emailsList[currentEmailIdx % emailsList.length];
+        if (userSaysPhishing === mail.isPhishing) {
+            addPoints(15);
+            showFeedback('fb-game3', true, `✅ Bien vu ! ${mail.reason} (+15 pts)`);
+        } else {
+            loseLife();
+            showFeedback('fb-game3', false, `❌ Attention ! ${mail.reason} (-1 vie)`);
+        }
+        currentEmailIdx++;
+        loadEmail();
+    }
+
+    // --- JEU 4 : MOT DE PASSE ---
+    function validatePassword() {
+        const val = document.getElementById('pwd-input').value;
+        const checks = {
+            len: val.length >= 12,
+            upper: /[A-Z]/.test(val),
+            lower: /[a-z]/.test(val),
+            num: /[0-9]/.test(val),
+            spec: /[^A-Za-z0-9]/.test(val)
+        };
+
+        updateCriterion('crit-len', checks.len, "Au moins 12 caractères");
+        updateCriterion('crit-upper', checks.upper, "Au moins une lettre majuscule (A-Z)");
+        updateCriterion('crit-lower', checks.lower, "Au moins une lettre minuscule (a-z)");
+        updateCriterion('crit-num', checks.num, "Au moins un chiffre (0-9)");
+        updateCriterion('crit-spec', checks.spec, "Au moins un caractère spécial (!@#$%^&*...)");
+
+        const allValid = Object.values(checks).every(Boolean);
+        const btn = document.getElementById('btn-validate-pwd');
+        btn.disabled = !allValid;
+        btn.style.opacity = allValid ? "1" : "0.5";
+    }
+
+    function updateCriterion(id, valid, label) {
+        const el = document.getElementById(id);
+        el.className = valid ? 'valid' : '';
+        el.textContent = (valid ? '✅ ' : '❌ ') + label;
+    }
+
+    function claimPasswordPoints() {
+        addPoints(20);
+        showFeedback('fb-game4', true, "🔐 Excellent mot de passe robuste ! (+20 pts) Vous pouvez en tester un autre.");
+        document.getElementById('pwd-input').value = '';
+        validatePassword();
+    }
+
+    // --- JEU 5 : MATÉRIEL / LOGICIEL / RÉSEAU ---
+    const techItems = [
+        { name: "🖨️ Une imprimante multifonction", cat: "Matériel" },
+        { name: "📊 LibreOffice Calc (Tableur)", cat: "Logiciel" },
+        { name: "📡 Un routeur Wi-Fi / Box Internet", cat: "Réseau" },
+        { name: "🖱️ Une souris sans fil", cat: "Matériel" },
+        { name: "🌐 Un navigateur Web (Firefox, Chrome)", cat: "Logiciel" },
+        { name: "☁️ Le stockage Cloud (Google Drive, Nextcloud)", cat: "Réseau" },
+        { name: "💾 Un disque dur externe SSD", cat: "Matériel" },
+        { name: "🛡️ Un logiciel Antivirus", cat: "Logiciel" }
+    ];
+    let currentTechItem = null;
+
+    function nextTechItem() {
+        currentTechItem = techItems[Math.floor(Math.random() * techItems.length)];
+        document.getElementById('hw-sw-item').textContent = currentTechItem.name;
+    }
+
+    function checkHwSw(chosen) {
+        if (!currentTechItem || state.lives <= 0) return;
+        if (chosen === currentTechItem.cat) {
+            addPoints(10);
+            showFeedback('fb-game5', true, `✅ Exact ! "${currentTechItem.name}" relève bien de la catégorie ${chosen} (+10 pts).`);
+            nextTechItem();
+        } else {
+            loseLife();
+            showFeedback('fb-game5', false, `❌ Raté ! "${currentTechItem.name}" appartient à la catégorie ${currentTechItem.cat}. (-1 vie)`);
+        }
+    }
+
+    // --- JEU 6 : PENDU DU VOCABULAIRE ---
+    const vocabWords = [
+        { word: "NAVIGATEUR", hint: "Logiciel permettant de consulter des sites web (ex: Firefox, Edge, Chrome)." },
+        { word: "PARFEU", hint: "Système de sécurité qui filtre les connexions réseau entrantes et sortantes." },
+        { word: "SAUVEGARDE", hint: "Copie de sécurité de vos fichiers sur un support externe ou dans le Cloud." },
+        { word: "EXTENSION", hint: "Lettres après le point dans un nom de fichier (.pdf, .jpg) indiquant son format." },
+        { word: "COURRIEL", hint: "Terme français officiel désignant un message électronique (e-mail)." },
+        { word: "CLOUD", hint: "Espace de stockage et de services accessibles à distance via Internet." }
+    ];
+    let currentWordObj = null;
+    let guessedLetters = [];
+    let hangmanTries = 6;
+    let hangmanTime = 60;
+    let hangmanInterval = null;
+
+    function initHangman() {
+        currentWordObj = vocabWords[Math.floor(Math.random() * vocabWords.length)];
+        guessedLetters = [];
+        hangmanTries = 6;
+        hangmanTime = 60;
+        document.getElementById('hangman-tries').textContent = hangmanTries;
+        document.getElementById('hangman-hint-text').textContent = currentWordObj.hint;
+        document.getElementById('fb-game6').className = 'feedback';
+
+        const kb = document.getElementById('hangman-keyboard');
+        kb.innerHTML = '';
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split('').forEach(letter => {
+            const btn = document.createElement('button');
+            btn.className = 'key-btn';
+            btn.textContent = letter;
+            btn.onclick = () => guessLetter(letter, btn);
+            kb.appendChild(btn);
+        });
+
+        renderWordDisplay();
+        if (document.getElementById('game6').classList.contains('active')) {
+            startHangmanTimer();
+        }
+    }
+
+    function startHangmanTimer() {
+        clearInterval(hangmanInterval);
+        const timerEl = document.getElementById('hangman-timer');
+        timerEl.classList.remove('urgent');
+        timerEl.textContent = `⏱️ ${hangmanTime}s`;
+
+        hangmanInterval = setInterval(() => {
+            if (state.lives <= 0) {
+                clearInterval(hangmanInterval);
+                return;
+            }
+            hangmanTime--;
+            timerEl.textContent = `⏱️ ${hangmanTime}s`;
+            if (hangmanTime <= 15) timerEl.classList.add('urgent');
+            if (hangmanTime <= 0) {
+                clearInterval(hangmanInterval);
+                loseLife();
+                showFeedback('fb-game6', false, `⏱️ Temps écoulé ! Le mot était "${currentWordObj.word}". (-1 vie)`);
+                setTimeout(initHangman, 2000);
+            }
+        }, 1000);
+    }
+
+    function renderWordDisplay() {
+        const display = currentWordObj.word
+            .split('')
+            .map(l => (guessedLetters.includes(l) ? l : '_'))
+            .join(' ');
+        document.getElementById('word-display').textContent = display;
+    }
+
+    function guessLetter(letter, btn) {
+        if (btn.disabled || state.lives <= 0) return;
+        btn.disabled = true;
+
+        if (currentWordObj.word.includes(letter)) {
+            btn.classList.add('correct');
+            guessedLetters.push(letter);
+            renderWordDisplay();
+
+            const won = currentWordObj.word.split('').every(l => guessedLetters.includes(l));
+            if (won) {
+                clearInterval(hangmanInterval);
+                addPoints(25);
+                showFeedback('fb-game6', true, `🎉 Bravo ! Vous avez trouvé le mot "${currentWordObj.word}" (+25 pts) !`);
+                setTimeout(initHangman, 2000);
+            }
+        } else {
+            btn.classList.add('wrong');
+            hangmanTries--;
+            document.getElementById('hangman-tries').textContent = hangmanTries;
+            if (hangmanTries <= 0) {
+                clearInterval(hangmanInterval);
+                loseLife();
+                showFeedback('fb-game6', false, `❌ Mot non trouvé ! La réponse était "${currentWordObj.word}". (-1 vie)`);
+                setTimeout(initHangman, 2200);
+            }
+        }
+    }
+
+    // --- GRAPHIQUE CANVAS RESPONSIVE ---
+    function drawChart() {
+        const canvas = document.getElementById('progress-chart');
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0) return;
+
+        canvas.width = rect.width * dpr;
+        canvas.height = 220 * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const w = rect.width;
+        const h = 220;
+        const pad = 35;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Grille horizontale
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const y = pad + ((h - pad * 2) / 4) * i;
+            ctx.beginPath();
+            ctx.moveTo(pad, y);
+            ctx.lineTo(w - pad, y);
+            ctx.stroke();
+        }
+
+        const data = state.history.length > 1 ? state.history : [0, state.score];
+        const maxVal = Math.max(100, ...data);
+
+        // Courbe
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+
+        data.forEach((val, idx) => {
+            const x = pad + (idx / (data.length - 1)) * (w - pad * 2);
+            const y = h - pad - (val / maxVal) * (h - pad * 2);
+            if (idx === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+
+        // Points
+        ctx.fillStyle = '#1d4ed8';
+        data.forEach((val, idx) => {
+            const x = pad + (idx / (data.length - 1)) * (w - pad * 2);
+            const y = h - pad - (val / maxVal) * (h - pad * 2);
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+        });
+
+        // Légende max
+        ctx.fillStyle = '#64748b';
+        ctx.font = '12px sans-serif';
+        ctx.fillText(maxVal + ' pts', 6, pad + 4);
+        ctx.fillText('0 pts', 6, h - pad + 4);
+    }
+
+    // --- TÉLÉCHARGEMENT DIRECT DU FICHIER HTML ---
+    function downloadHTML() {
+        const htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'defi_clea_numerique.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    // --- INITIALISATION AU CHARGEMENT ---
+    window.onload = function () {
+        loadState();
+        nextFile();
+        initGame2();
+        loadEmail();
+        nextTechItem();
+        initHangman();
+        drawChart();
+    };
+
+    window.addEventListener('resize', drawChart);
+</script>
+</body>
+</html>
